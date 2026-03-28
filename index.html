@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 영단어 복습 마스터</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Pretendard:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <div class="app-container glass-panel">
+        <header>
+            <h1><i class="fa-solid fa-graduation-cap"></i> AI 영단어 복습</h1>
+            <p>수업 시작 전 쉽고 재밌게 복습해봐요!</p>
+        </header>
+
+        <!-- SETUP SCREEN -->
+        <main id="setup-screen" class="screen active">
+            <div class="card intro-card">
+                <h2>오늘 학습할 단어를 준비하세요</h2>
+                <div class="word-input-group">
+                    <input type="text" id="word-input" placeholder="영단어 (예: Apple)" autocomplete="off">
+                    <input type="text" id="meaning-input" placeholder="한글 뜻 (예: 사과)" autocomplete="off">
+                    <input type="text" id="tip-input" placeholder="발음 팁 (선택)" autocomplete="off">
+                    <button id="add-word-btn" class="primary-btn"><i class="fa-solid fa-plus"></i> 추가</button>
+                </div>
+            </div>
+
+            <div class="card list-card">
+                <div class="list-header">
+                    <h3>단어 목록 (<span id="word-count">0</span>)</h3>
+                    <button id="clear-words-btn" class="text-btn">전체 삭제</button>
+                </div>
+                <ul id="word-list" class="word-list">
+                    <!-- Words will be injected here via JS -->
+                </ul>
+            </div>
+
+            <div class="actions">
+                <button id="start-quiz-btn" class="super-btn disabled">
+                    <span>복습 시작하기</span>
+                    <i class="fa-solid fa-rocket"></i>
+                </button>
+            </div>
+        </main>
+
+        <!-- QUIZ SCREEN -->
+        <main id="quiz-screen" class="screen">
+            <div class="quiz-header">
+                <div class="progress-bar-container">
+                    <div id="progress-bar" class="progress-fill"></div>
+                </div>
+                <div class="quiz-stats">
+                    <span id="question-counter">문제 1 / 10</span>
+                    <span id="score-counter">점수: 0</span>
+                </div>
+            </div>
+
+            <div class="card quiz-card" id="quiz-card">
+                <div class="quiz-type-badge" id="quiz-type-badge"><i class="fa-solid fa-brain"></i> 퀴즈 모드</div>
+                
+                <div class="question-container">
+                    <button class="speaker-btn" id="play-audio-btn"><i class="fa-solid fa-volume-high"></i></button>
+                    <h2 id="question-text" class="question-text">Apple</h2>
+                    <p id="question-hint" class="question-hint">이 단어의 뜻은 무엇일까요?</p>
+                </div>
+
+                <!-- Multiple Choice Area -->
+                <div id="multiple-choice-area" class="options-container hidden">
+                    <!-- Options injected via JS -->
+                </div>
+
+                <!-- Speaking Practice Area -->
+                <div id="speaking-area" class="speaking-container hidden">
+                    <!-- AI Chat Bubble for Correction -->
+                    <div id="ai-chat" class="ai-chat-bubble hidden">
+                        <div class="ai-avatar"><i class="fa-solid fa-robot"></i></div>
+                        <div class="ai-message">
+                            <p id="ai-message-text">다시 한 번 잘 듣고 따라해 볼까요?</p>
+                            <span id="ai-tip-text" class="ai-tip-text"></span>
+                        </div>
+                    </div>
+
+                    <button id="mic-btn" class="mic-btn"><i class="fa-solid fa-microphone"></i></button>
+                    <p id="speaking-status">마이크 버튼을 누르고 말하세요</p>
+                    <p id="recognized-text" class="recognized-text"></p>
+                    <p id="speaking-attempt" class="speaking-attempt-text hidden">시도 횟수: 0/3</p>
+                </div>
+            </div>
+            
+            <div class="quiz-feedback" id="quiz-feedback">
+                <!-- Correct/Incorrect feedback shown temporarily -->
+            </div>
+        </main>
+
+        <!-- RESULT SCREEN -->
+        <main id="result-screen" class="screen">
+            <div class="card result-card">
+                <h2>수고하셨습니다! 🎉</h2>
+                <div class="score-circle">
+                    <span id="final-score">100</span>
+                    <span class="score-label">점</span>
+                </div>
+                
+                <div class="summary-stats">
+                    <div class="stat">
+                        <span class="stat-label">맞힌 단어</span>
+                        <span id="correct-count" class="stat-value text-green">8</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">틀린 단어</span>
+                        <span id="incorrect-count" class="stat-value text-red">2</span>
+                    </div>
+                </div>
+
+                <div class="incorrect-review" id="incorrect-review">
+                    <h3>다시 한번 살펴볼까요?</h3>
+                    <ul id="incorrect-list" class="word-list small">
+                        <!-- Incorrect words injected here -->
+                    </ul>
+                </div>
+
+                <div class="actions align-center">
+                    <button id="restart-btn" class="primary-btn"><i class="fa-solid fa-rotate-right"></i> 다시 학습하기</button>
+                    <button id="go-home-btn" class="secondary-btn"><i class="fa-solid fa-house"></i> 처음으로</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Celebration Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <script src="app.js"></script>
+</body>
+</html>
